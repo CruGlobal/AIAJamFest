@@ -43,6 +43,23 @@ nav.tabs button:focus-visible,.chip:focus-visible,.pick:focus-visible,input:focu
 <nav class="tabs" aria-label="Sections"><div class="in" role="tablist" id="tabs"></div></nav>
 <main style="max-width:980px;margin:0 auto;padding:16px 16px 48px">
 <style>
+
+.ab h2{margin:0 0 8px;font:italic 900 28px var(--display);text-transform:uppercase;color:var(--red)}
+.ab h3{margin:0 0 6px;font:700 16px var(--head);color:#003366}
+.ab p{margin:0 0 10px;font:400 15px/1.55 var(--body);color:var(--ink)}
+.ab .blk{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--red);padding:16px 18px;margin:0 0 14px}
+.ab .days{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}
+@media(max-width:560px){.ab .days{grid-template-columns:1fr}}
+.ab .day{background:#003366;color:#fff;padding:14px 16px}
+.ab .day b{display:block;font:italic 900 22px var(--display);text-transform:uppercase}
+.ab .day span{font:400 14px/1.5 var(--body)}
+.ab .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}
+.ab .tags span{border:1px solid var(--line);padding:5px 10px;font:600 12px var(--head);letter-spacing:.06em;text-transform:uppercase}
+.ab .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.ab .btns a,.ab .btns button{background:var(--red);color:#fff;border:0;padding:11px 18px;font:700 13px var(--head);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;cursor:pointer;border-radius:0}
+.ab .btns a.alt,.ab .btns button.alt{background:#003366}
+.ab .btns a:hover,.ab .btns button:hover{background:#6b0000}
+.ab a.tx{color:#003366;font-weight:600}
 .note{font:400 13px var(--body);color:var(--gray);margin:0 0 12px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;margin:0 -4px}
 .chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;font:600 12px var(--head);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border-radius:2px;min-height:40px}
@@ -106,9 +123,9 @@ G.sort((x,y)=>(x.day===y.day?0:x.day==="Saturday"?-1:1)||x.m-y.m||x.court.locale
 setGames(RAW);
 const $=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const app=document.getElementById("app");document.getElementById("upd").textContent=UPDATED;
-let tab=(location.hash||"#saturday").slice(1),filt="All",team=null;
+let tab=(location.hash||"#about").slice(1),filt="All",team=null;
 try{team=localStorage.getItem("jf-team")}catch(e){}
-const TABS=[["saturday","Saturday"],["sunday","Sunday"],["standings","Standings"],["brackets","Brackets"],["team","My team"]];
+const TABS=[["about","About"],["saturday","Saturday"],["sunday","Sunday"],["standings","Standings"],["brackets","Brackets"],["team","My team"]];
 function tabsUI(){const t=document.getElementById("tabs");t.textContent="";TABS.forEach(([k,l])=>{const b=$("button",null,l);b.setAttribute("role","tab");b.setAttribute("aria-selected",k===tab);b.onclick=()=>{tab=k;try{location.hash=k}catch(e){}render()};t.appendChild(b)})}
 function chips(){const w=$("div","chips");["All",...DIVS].forEach(d=>{const b=$("button","chip",d);b.setAttribute("aria-pressed",filt===d);b.onclick=()=>{filt=d;render()};w.appendChild(b)});return w}
 function teamRow(name,sc,cls,ph){const r=$("div","tm "+cls+(ph?" ph":""));r.appendChild($("span",null,name));r.appendChild($("span","sc",sc));return r}
@@ -123,6 +140,28 @@ const L=G.filter(g=>g.day===d&&(filt==="All"||g.div===filt));if(!L.length){f.app
 let cur=null,grid=null;L.forEach(g=>{if(g.time!==cur){cur=g.time;const s=$("div","slot");s.appendChild($("h2",null,g.time));f.appendChild(s);grid=$("div","grid");f.appendChild(grid)}grid.appendChild(gameCard(g,false))});return f}
 function standings(div){const P=G.filter(g=>g.div===div&&g.pool);const T={};P.forEach(g=>{[g.a,g.b].forEach(n=>{T[n]=T[n]||{n,w:0,l:0,pf:0,pa:0,gp:0}});if(g.fin){const a=+g.sa,b=+g.sb,A=T[g.a],B=T[g.b];A.gp++;B.gp++;A.pf+=a;A.pa+=b;B.pf+=b;B.pa+=a;if(a>b){A.w++;B.l++}else{B.w++;A.l++}}});
 const L=Object.values(T).sort((x,y)=>y.w-x.w||y.pf-x.pf||x.pa-y.pa||x.n.localeCompare(y.n));return{L,done:P.filter(g=>g.fin).length,total:P.length}}
+function aboutView(){const w=$("div","ab");
+const go=(l,k,alt)=>{const b=$("button",alt?"alt":null,l);b.onclick=()=>{tab=k;try{location.hash=k}catch(e){}render();scrollTo(0,0)};return b};
+let b=$("div","blk");b.appendChild($("h2",null,"Welcome to JamFest 2026"));
+b.appendChild($("p",null,"Two days of youth basketball hosted by Athletes in Action, a ministry of Cru. We are glad you are here. Teams play to compete, to grow, and to be encouraged along the way."));
+w.appendChild(b);
+const d=$("div","days");
+[["Saturday, Dec 19","Games start at 9:00 AM. Pool play runs most of the day, with the last game starting at 5:40 PM."],["Sunday, Dec 20","Games start at 12:00 PM. Bracket play and championship games, with the last game starting at 5:25 PM."]].forEach(x=>{const c=$("div","day");c.appendChild($("b",null,x[0]));c.appendChild($("span",null,x[1]));d.appendChild(c)});
+w.appendChild(d);
+b=$("div","blk");b.appendChild($("h3",null,"Divisions"));
+const t=$("div","tags");["Boys 3rd","Boys 4th","Boys 5th","Boys 6th","Girls 4th","Girls 5th","Girls 6th"].forEach(x=>t.appendChild($("span",null,x)));b.appendChild(t);w.appendChild(b);
+b=$("div","blk");b.appendChild($("h3",null,"How the weekend works"));
+b.appendChild($("p",null,"Every team plays pool games first. When all pool games in a division are final, teams are ranked and the top teams move into bracket play. Winners of the final games are crowned champions on Sunday."));
+b.appendChild($("p",null,"Scores and bracket matchups on this page update about once a minute as scores are entered. Open Standings to see where a team ranks, and Brackets to see who plays next."));
+b.appendChild($("p",null,"Game times and courts can change. If you see a change, trust this page and the scoreboard at the facility."));
+const bt=$("div","btns");bt.appendChild(go("Find my team","team"));bt.appendChild(go("Saturday games","saturday",1));bt.appendChild(go("Sunday games","sunday",1));b.appendChild(bt);w.appendChild(b);
+b=$("div","blk");b.appendChild($("h3",null,"The facility"));
+b.appendChild($("p",null,"Games are played at the Athletes in Action Sports Complex & Retreat Center, a 250-acre campus in Xenia, Ohio. Our indoor home, the John Wooden Family Fieldhouse, has four collegiate-size courts and seats 1,200."));
+b.appendChild($("p",null,"On the schedule, courts are named Court 1, Court 2, Court 3, Court 4A, Court 4B, and the Championship Court."));
+const ad=$("p");ad.appendChild($("b",null,"Address: "));const m=$("a","tx","1197 S. Detroit St., Xenia, OH 45385");m.href="https://www.google.com/maps/search/?api=1&query=1197+S+Detroit+St+Xenia+OH+45385";m.target="_blank";m.rel="noopener";ad.appendChild(m);b.appendChild(ad);
+const ph=$("p");ph.appendChild($("b",null,"Questions: "));const pa=$("a","tx","937-352-1000");pa.href="tel:9373521000";ph.appendChild(pa);b.appendChild(ph);
+const bt2=$("div","btns");const dr=$("a",null,"Get directions");dr.href=m.href;dr.target="_blank";dr.rel="noopener";bt2.appendChild(dr);const sc=$("a","alt","About the Sports Complex");sc.href="https://sportscomplex.athletesinaction.org/";sc.target="_blank";sc.rel="noopener";bt2.appendChild(sc);b.appendChild(bt2);w.appendChild(b);
+return w}
 function standingsView(){const f=$("div");f.appendChild($("p","note","Ranked by wins, then points for, then points against. Playoff seeds lock in after every pool game in a division is final."));f.appendChild(chips());
 DIVS.filter(d=>filt==="All"||d===filt).forEach(d=>{const s=standings(d);const c=$("div","card");const h=$("h2",null,d);h.appendChild($("small",null,"Pool games final: "+s.done+" of "+s.total));c.appendChild(h);const w=$("div","wrap"),t=$("table");const hr=$("tr");["#","Team","GP","W","L","PF","PA","Diff"].forEach(x=>hr.appendChild($("th",null,x)));t.appendChild(hr);
 s.L.forEach((r,i)=>{const tr=$("tr");[i+1,r.n,r.gp,r.w,r.l,r.pf,r.pa,r.pf-r.pa].forEach(v=>tr.appendChild($("td",null,v)));t.appendChild(tr)});w.appendChild(t);c.appendChild(w);f.appendChild(c)});return f}
@@ -137,9 +176,9 @@ if(team){const[n,d]=team.split("|");const gs=G.filter(g=>g.div===d&&(g.a===n||g.
 let cd=null;gs.forEach(g=>{if(g.day!==cd){cd=g.day;const s=$("div","slot");s.appendChild($("h2",null,g.day));out.appendChild(s)}const gc=gameCard(g,true);gc.style.marginBottom="10px";out.appendChild(gc)});
 const cl=$("button","chip","Clear my team");cl.style.marginTop="8px";cl.onclick=()=>{team=null;try{localStorage.removeItem("jf-team")}catch(e){}render()};out.appendChild(cl)}else out.appendChild($("div","empty","No team picked yet."))};
 i.oninput=()=>{q=i.value;draw()};draw();return f}
-function render(){tabsUI();app.textContent="";app.appendChild(tab==="saturday"?day("Saturday"):tab==="sunday"?day("Sunday"):tab==="standings"?standingsView():tab==="brackets"?bracketsView():teamView())}
+function render(){tabsUI();app.textContent="";app.appendChild(tab==="about"?aboutView():tab==="saturday"?day("Saturday"):tab==="sunday"?day("Sunday"):tab==="standings"?standingsView():tab==="brackets"?bracketsView():teamView())}
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)){tab=h;render()}});
-if(!TABS.some(t=>t[0]===tab))tab="saturday";render();
+if(!TABS.some(t=>t[0]===tab))tab="about";render();
 const SHEET_ID="106rEqIJE26uu0aUzTq6C3FjxTgpu9K0IqAMGzsJSBU8";const SHEET_URLS=["https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/export?format=csv&gid=3001","https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq?tqx=out:csv&gid=3001"];
 function parseCSV(s){const rows=[];let r=[],c="",q=false;for(let i=0;i<s.length;i++){const ch=s[i];if(q){if(ch==='"'){if(s[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===","){r.push(c);c=""}else if(ch==="\n"){r.push(c);rows.push(r);r=[];c=""}else if(ch!=="\r")c+=ch}if(c!==""||r.length){r.push(c);rows.push(r)}return rows}
 let lastSig=JSON.stringify(RAW);
