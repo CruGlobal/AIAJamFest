@@ -143,7 +143,7 @@ const L=Object.values(T).sort((x,y)=>y.w-x.w||y.pf-x.pf||x.pa-y.pa||x.n.localeCo
 function aboutView(){const w=$("div","ab");
 const go=(l,k,alt)=>{const b=$("button",alt?"alt":null,l);b.onclick=()=>{tab=k;try{location.hash=k}catch(e){}render();scrollTo(0,0)};return b};
 let b=$("div","blk");b.appendChild($("h2",null,"Welcome to JamFest 2026"));
-b.appendChild($("p",null,"Two days of youth basketball hosted by Athletes in Action, a ministry of Cru. We are glad you are here. Teams play to compete, to grow, and to be encouraged along the way."));
+b.appendChild($("p",null,"Two days of youth basketball hosted by Athletes in Action. We are glad you are here. Teams play to compete, to grow, and to be encouraged along the way."));
 w.appendChild(b);
 const d=$("div","days");
 [["Saturday, Dec 19","Games start at 9:00 AM. Pool play runs most of the day, with the last game starting at 5:40 PM."],["Sunday, Dec 20","Games start at 12:00 PM. Bracket play and championship games, with the last game starting at 5:25 PM."]].forEach(x=>{const c=$("div","day");c.appendChild($("b",null,x[0]));c.appendChild($("span",null,x[1]));d.appendChild(c)});
