@@ -155,6 +155,9 @@ b.appendChild($("p",null,"Every team plays pool games first. When all pool games
 b.appendChild($("p",null,"Scores and bracket matchups on this page update about once a minute as scores are entered. Open Standings to see where a team ranks, and Brackets to see who plays next."));
 b.appendChild($("p",null,"Game times and courts can change. If you see a change, trust this page and the scoreboard at the facility."));
 const bt=$("div","btns");bt.appendChild(go("Find my team","team"));bt.appendChild(go("Saturday games","saturday",1));bt.appendChild(go("Sunday games","sunday",1));b.appendChild(bt);w.appendChild(b);
+b=$("div","blk");b.appendChild($("h3",null,"Weekend information"));
+const ul=$("ul");ul.style.cssText="margin:0;padding-left:20px;font:400 15px/1.7 var(--body)";
+["Games follow Dayton Metro Basketball rules.","Games are four 6-minute quarters."].forEach(x=>ul.appendChild($("li",null,x)));b.appendChild(ul);w.appendChild(b);
 b=$("div","blk");b.appendChild($("h3",null,"The facility"));
 b.appendChild($("p",null,"Games are played at the Athletes in Action Sports Complex & Retreat Center, a 250-acre campus in Xenia, Ohio. Our indoor home, the John Wooden Family Fieldhouse, has four collegiate-size courts and seats 1,200."));
 b.appendChild($("p",null,"On the schedule, courts are named Court 1, Court 2, Court 3, Court 4A, Court 4B, and the Championship Court."));
