@@ -62,22 +62,35 @@ header{height:112px;flex:none;display:flex;align-items:center;gap:28px;border-bo
 #res{position:absolute;left:28px;right:28px;top:146px;bottom:26px;border-radius:18px;overflow:hidden;background:#fff;color:var(--navy-dark);display:none;flex-direction:column;border:3px solid #17508f;z-index:5}
 #res.on{display:flex;animation:pop .5s ease-out}
 @keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
-#res .rh{flex:none;background:var(--red);color:#fff;padding:16px 40px;display:flex;align-items:center;gap:22px}
-#res .rh h2{margin:0;font:400 78px/1 var(--display);text-transform:uppercase;letter-spacing:.02em}
-#res .rh .meta{font:700 28px var(--head);letter-spacing:.05em;text-transform:uppercase;margin-left:auto;text-align:right;line-height:1.25}
-#res .rh .meta small{display:block;font:600 22px var(--body);letter-spacing:.03em;text-transform:none;opacity:.9}
-#res .rb{flex:1;display:flex;flex-direction:column;justify-content:center;padding:10px 70px;min-height:0}
-#res .chips{margin-bottom:18px;display:flex;gap:12px}
-#res .chips .chip{font-size:46px;padding:10px 28px;border-radius:8px}#res .chips{margin-bottom:10px}
-#res .rt{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
-#res .rt+.rt{border-top:5px solid #e1e7ee}
-#res .rn{font:800 96px/1.05 var(--head);letter-spacing:-.02em}
-#res .rn .ha{font-size:24px;margin-bottom:6px}
-#res .rs{font:800 190px/1 var(--head);min-width:300px;text-align:right}
-#res .rt.w .rs{color:var(--red)}
-#res .rt.l .rn,#res .rt.l .rs{color:#8896a8}
-#res .win{display:inline-block;margin-left:22px;font:800 26px var(--head);letter-spacing:.12em;text-transform:uppercase;background:var(--gold);color:var(--navy-dark);padding:6px 16px;border-radius:8px;vertical-align:middle}
-#res .rf{flex:none;background:var(--navy-dark);color:#fff;padding:12px 40px;font:700 26px var(--head);letter-spacing:.1em;text-transform:uppercase;display:flex;justify-content:space-between}
+#res .rh{flex:none;background:var(--red);color:#fff;padding:12px 40px;display:flex;align-items:center;gap:22px}
+#res .rh h2{margin:0;font:400 68px/1 var(--display);text-transform:uppercase;letter-spacing:.02em}
+#res .rh .meta{font:700 30px var(--head);letter-spacing:.05em;text-transform:uppercase;margin-left:auto;text-align:right;line-height:1.2}
+#res .rh .meta small{display:block;font:600 21px var(--body);letter-spacing:.03em;text-transform:none;opacity:.9}
+#res .rg{flex:1;min-height:0;display:grid;gap:16px;padding:16px;background:#e9eef4}
+.rc{background:#fff;border-radius:12px;padding:14px 22px;display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:0;border:2px solid #d3dbe6}
+.rct{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.rct b{font:800 26px var(--head);letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
+.rct .chip{font-size:28px;padding:5px 14px}
+.rr{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:6px 0}
+.rr+.rr{border-top:4px solid #e1e7ee}
+.rn{font:800 40px/1.05 var(--head);letter-spacing:-.01em;min-width:0}
+.rs{font:800 80px/1 var(--head);min-width:96px;text-align:right}
+.rr.w .rs{color:var(--red)}
+.rr.l .rn,.rr.l .rs{color:#8896a8}
+.win{display:inline-block;margin-left:12px;font:800 18px var(--head);letter-spacing:.1em;text-transform:uppercase;background:var(--gold);color:var(--navy-dark);padding:4px 10px;border-radius:6px;vertical-align:middle}
+.g1 .rn{font-size:84px}.g1 .rs{font-size:170px;min-width:260px}.g1 .rct b{font-size:34px}.g1 .rct .chip{font-size:44px}.g1 .win{font-size:26px}
+.g2 .rn{font-size:56px}.g2 .rs{font-size:118px;min-width:170px}.g2 .rct .chip{font-size:36px}
+.g3 .rn{font-size:40px}.g3 .rs{font-size:84px}
+.g5 .rn{font-size:34px}.g5 .rs{font-size:66px;min-width:80px}.g5 .rct .chip{font-size:26px}
+#res .ns{flex:none;background:var(--navy-dark);color:#fff;padding:10px 16px 12px}
+#res .ns .nl{font:800 20px var(--head);letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:0 6px 8px;display:flex;align-items:center;gap:10px}
+#res .ns .nl i{width:12px;height:12px;border-radius:50%;background:var(--red-hot);animation:pulse 1.4s infinite}
+#res .nc{display:grid;gap:10px}
+#res .nk{background:var(--navy-mid);border-radius:10px;padding:8px 14px;min-width:0}
+#res .nk .c{font:800 22px var(--head);letter-spacing:.08em;text-transform:uppercase}
+#res .nk .d{font:700 17px var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--silver);margin:1px 0 3px}
+#res .nk .t{font:700 22px/1.12 var(--head)}
+#res .nk.up .t{color:#cfd9e6;font-weight:600}
 #res .bar{flex:none;height:12px;background:#d3dbe6}
 #res .bar i{display:block;height:100%;width:100%;background:var(--red);transform-origin:0 0}
 .col2{display:grid;grid-template-rows:1fr 1fr;gap:20px;min-height:0}
@@ -190,40 +203,66 @@ function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080),st=document.ge
 addEventListener("resize",fit);fit();
 
 /* ---- data: reads the Score Entry tab of the Sheet so changes show up on their own ---- */
-/* ---- final-score announcements: show each new result for 30 s, then the schedule for 30 s ---- */
-const RES_MS=(+P.get("dur")||15)*1000;
-const seen=new Map();          // game number -> "scoreA-scoreB" already announced
+/* ---- slot results: when every game in a time slot has a final score, show them all on one screen for 30 s, then the schedule for 30 s ---- */
+const RES_MS=(+P.get("dur")||30)*1000;
+const seen=new Map();          // "Sat|9:00 AM" -> signature of the scores already announced
 const queue=[];
 let baseline=false,mode="sched",until=0,curRes=null,total=0,shown=0;
 function isFinal(g){return g.sa!==""&&g.sb!==""&&!isNaN(+g.sa)&&!isNaN(+g.sb)}
 function detect(list){
+  const slots=new Map();
+  list.forEach(g=>{const k=g.day+"|"+g.time;if(!slots.has(k))slots.set(k,[]);slots.get(k).push(g)});
   const fresh=[];
-  list.forEach(g=>{if(!isFinal(g))return;const k=g.sa+"-"+g.sb;if(seen.get(g.n)!==k){seen.set(g.n,k);if(baseline)fresh.push(g)}});
-  fresh.sort((a,b)=>(a.day===b.day?0:a.day==="Sat"?-1:1)||a.min-b.min||a.n-b.n);
-  fresh.forEach(g=>{const i=queue.findIndex(q=>q.n===g.n);if(i>=0)queue.splice(i,1);queue.push(g)});
+  slots.forEach((gs,k)=>{
+    if(!gs.every(isFinal))return;
+    const sig=gs.slice().sort((a,b)=>a.n-b.n).map(g=>g.n+":"+g.sa+"-"+g.sb).join("|");
+    if(seen.get(k)!==sig){seen.set(k,sig);if(baseline)fresh.push({key:k,day:gs[0].day,min:gs[0].min,time:gs[0].time,games:gs.slice().sort((a,b)=>courtRank(a.court)-courtRank(b.court))})}
+  });
+  fresh.sort((a,b)=>(a.day===b.day?0:a.day==="Sat"?-1:1)||a.min-b.min);
+  fresh.forEach(s=>{const i=queue.findIndex(q=>q.key===s.key);if(i>=0)queue.splice(i,1);queue.push(s)});
   baseline=true;
-  if(fresh.length){total=queue.length+(mode==="result"?1:0);if(mode==="sched"&&!curRes)shown=0}
+  if(fresh.length&&mode==="sched"&&!curRes){total=queue.length;shown=0}else if(fresh.length){total=queue.length+shown}
 }
-function resultHTML(g){
-  const a=+g.sa,b=+g.sb,aw=a>b,bw=b>a,champ=/champ/i.test(g.round)&&g.round!=="Pool";
-  const row=(nm,sc,w,l,home)=>'<div class="rt'+(w?" w":"")+(l?" l":"")+'"><div class="rn"><span class="ha">'+(home?"Home":"Away")+'</span>'+esc(nm)+(w&&champ?'<span class="win">Champions</span>':w?'<span class="win">Winner</span>':"")+'</div><div class="rs">'+esc(sc)+'</div></div>';
-  return '<div class="rh"><h2>Final score</h2><div class="meta">'+esc(g.court)+'<small>'+esc(g.day==="Sat"?"Saturday":"Sunday")+' · '+esc(g.time)+'</small></div></div>'
-   +'<div class="rb"><div class="chips"><span class="chip">'+esc(g.div)+'</span>'+(g.round&&g.round!=="Pool"?'<span class="chip ro">'+esc(g.round)+'</span>':"")+'</div>'
-   +row(g.a,g.sa,aw,bw,true)+row(g.b,g.sb,bw,aw,false)+'</div>'
-   +'<div class="rf"><span>Game '+g.n+'</span><span>'+(total>1?"Result "+Math.min(shown,total)+" of "+total:"Just finished")+'</span></div><div class="bar"><i id="barfill"></i></div>';
+const COURT_ORDER=["Championship Court","Court 1","Court 2","Court 3","Court 4B","Court 4A"];
+function courtRank(c){const i=COURT_ORDER.indexOf(c);return i<0?99:i}
+function slotHTML(s){
+  const n=s.games.length,size=n<=1?"g1":n===2?"g2":n<=4?"g3":"g5";
+  const cols=n<=1?1:n===2?2:n===3?3:n===4?2:n<=6?3:4;
+  const cards=s.games.map(g=>{
+    const a=+g.sa,b=+g.sb,aw=a>b,bw=b>a,champ=/champ/i.test(g.round)&&g.round!=="Pool";
+    const row=(nm,sc,w,l)=>'<div class="rr'+(w?" w":"")+(l?" l":"")+'"><div class="rn">'+esc(nm)+(w&&champ?'<span class="win">Champions</span>':"")+'</div><div class="rs">'+esc(sc)+'</div></div>';
+    return '<div class="rc"><div class="rct"><b>'+esc(g.court)+'</b><span class="chip">'+esc(g.div)+'</span>'+(g.round&&g.round!=="Pool"?'<span class="chip ro">'+esc(g.round)+'</span>':"")+'</div>'+row(g.a,g.sa,aw,bw)+row(g.b,g.sb,bw,aw)+'</div>';
+  }).join("");
+  return '<div class="rh"><h2>Final scores</h2><div class="meta">'+(s.day==="Sat"?"Saturday":"Sunday")+' · '+esc(s.time)+' games<small>'+(total>1?"Round "+Math.min(shown,total)+" of "+total:"All games finished")+'</small></div></div>'
+   +'<div class="rg '+size+'" style="grid-template-columns:repeat('+cols+',1fr)">'+cards+'</div>'
+   +'<div class="ns"><div class="nl"><i></i>On the courts right now</div><div class="nc" id="nc"></div></div><div class="bar"><i id="barfill"></i></div>';
+}
+function nowStrip(){
+  const now=getNow(),D=DAYS[now.day],courts=[].concat(...D.cells).sort((a,b)=>courtRank(a)-courtRank(b));
+  const el=document.getElementById("nc");if(!el)return;
+  el.style.gridTemplateColumns="repeat("+courts.length+",1fr)";
+  el.innerHTML=courts.map(c=>{
+    const s=courtState(now.day,c,now);
+    let g=null,up=false;
+    if(s.cur&&!isFinal(s.cur))g=s.cur;else if(s.nxt){g=s.nxt;up=true}
+    if(!g)return '<div class="nk up"><div class="c">'+esc(c)+'</div><div class="t">'+(s.list.length&&!s.nxt?"Done for the day":"No games")+'</div></div>';
+    const nm=x=>/^tbd$/i.test(x)?"Team TBD":x;
+    return '<div class="nk'+(up?" up":"")+'"><div class="c">'+esc(c)+'</div><div class="d">'+esc(g.div)+' · '+(up?"Up next "+esc(g.time):"Playing now")+'</div><div class="t">'+esc(nm(g.a))+' vs '+esc(nm(g.b))+'</div></div>';
+  }).join("");
 }
 function tickRes(){
   const el=document.getElementById("res"),t=Date.now();
   if(mode==="result"&&t>=until){mode="sched";curRes=null;until=t+(queue.length?RES_MS:0);el.classList.remove("on");el.innerHTML="";if(!queue.length){total=0;shown=0}}
   else if(mode==="sched"&&t>=until&&queue.length){
     curRes=queue.shift();shown++;mode="result";until=t+RES_MS;
-    el.innerHTML=resultHTML(curRes);el.classList.add("on");
+    el.innerHTML=slotHTML(curRes);el.classList.add("on");nowStrip();
     const f=document.getElementById("barfill");f.style.transition="none";f.style.transform="scaleX(1)";f.getBoundingClientRect();f.style.transition="transform "+RES_MS+"ms linear";f.style.transform="scaleX(0)";
   }
+  if(mode==="result")nowStrip();
 }
-setInterval(tickRes,500);
-// Test: tv.html?demo=3&dur=6 shows 3 sample results (short timers) so you can see the flow
-if(P.get("demo")){setTimeout(()=>{const n=Math.min(+P.get("demo")||1,6),s=games.filter(g=>g.day==="Sat"&&g.min===toMin("9:00 AM")).slice(0,n);baseline=true;s.forEach((g,i)=>{g.sa=String(38+i*7);g.sb=String(24+i*3)});detect(s)},800)}
+setInterval(tickRes,1000);
+// Test: tv.html?demo=1&dur=6 shows one sample slot (the 9:00 AM games) with made-up scores. demo=2 adds the 10:05 AM slot.
+if(P.get("demo")){setTimeout(()=>{const n=Math.min(+P.get("demo")||1,3),times=["9:00 AM","10:05 AM","11:10 AM"].slice(0,n);baseline=true;const all=[];times.forEach((tm,k)=>games.filter(g=>g.day==="Sat"&&g.time===tm).forEach((g,i)=>{g.sa=String(38+i*5+k);g.sb=String(22+i*3)}));detect(games.filter(g=>g.day==="Sat"))},800)}
 let lastSig=JSON.stringify(RAW),lastOk=null;
 async function pull(){for(const U of SHEET_URLS){try{const res=await fetch(U+"&t="+Date.now(),{cache:"no-store"});if(!res.ok)throw 0;const rows=parseCSV(await res.text()).slice(2);
 const out=[];rows.forEach(r=>{if(!/^\d+$/.test((r[0]||"").trim()))return;const t=(r[2]||"").trim();if(!/\d+:\d+ (AM|PM)/.test(t))return;out.push([+r[0],(r[1]||"").startsWith("Sat")?"Sat":"Sun",t,(r[3]||"").trim(),(r[4]||"").trim(),(r[5]||"").trim(),(r[6]||"").trim(),(r[7]||"").trim(),(r[8]||"").trim(),(r[9]||"").trim()])});
