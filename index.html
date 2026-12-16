@@ -61,6 +61,7 @@ nav.tabs button:focus-visible,.chip:focus-visible,.pick:focus-visible,input:focu
 .ab .btns a.alt,.ab .btns button.alt{background:#003366}
 .ab .btns a:hover,.ab .btns button:hover{background:#6b0000}
 .ab a.tx{color:#003366;font-weight:600}
+.ab details{border-top:1px solid var(--line);padding:8px 0}.ab details:last-child{border-bottom:1px solid var(--line)}.ab summary{cursor:pointer;font:700 14px var(--head);color:#003366;letter-spacing:.04em;text-transform:uppercase}.ab details ul{margin:8px 0 2px;padding-left:20px;font:400 14px/1.6 var(--body)}
 .note{font:400 13px var(--body);color:var(--gray);margin:0 0 12px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;margin:0 -4px}
 .chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;font:600 12px var(--head);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border-radius:2px;min-height:40px}
@@ -144,10 +145,10 @@ const L=Object.values(T).sort((x,y)=>y.w-x.w||y.pf-x.pf||x.pa-y.pa||x.n.localeCo
 function aboutView(){const w=$("div","ab");
 const go=(l,k,alt)=>{const b=$("button",alt?"alt":null,l);b.onclick=()=>{tab=k;try{location.hash=k}catch(e){}render();scrollTo(0,0)};return b};
 let b=$("div","blk");b.appendChild($("h2",null,"Welcome to JamFest 2026"));
-b.appendChild($("p",null,"Two days of youth basketball hosted by Athletes in Action. We are glad you are here. Teams play to compete, to grow, and to be encouraged along the way."));
+b.appendChild($("p",null,"Two days of youth basketball hosted by Athletes in Action. We are glad you are here. Teams play to compete, to grow, and to be encouraged along the way."));b.appendChild($("p",null,"Presented by Butterbee's American Grille."));
 w.appendChild(b);
 const d=$("div","days");
-[["Saturday, Dec 19","Games start at 9:00 AM. Pool play runs most of the day, with the last game starting at 5:40 PM."],["Sunday, Dec 20","Games start at 12:00 PM. Bracket play and championship games, with the last game starting at 5:25 PM."]].forEach(x=>{const c=$("div","day");c.appendChild($("b",null,x[0]));c.appendChild($("span",null,x[1]));d.appendChild(c)});
+[["Saturday, Dec 19","Doors open at 8:30 AM. Games start at 9:00 AM. Pool play runs most of the day, with the last game starting at 5:40 PM."],["Sunday, Dec 20","Doors open at 11:30 AM. Games start at 12:00 PM. Bracket play and championship games, with the last game starting at 5:25 PM."]].forEach(x=>{const c=$("div","day");c.appendChild($("b",null,x[0]));c.appendChild($("span",null,x[1]));d.appendChild(c)});
 w.appendChild(d);
 b=$("div","blk");b.appendChild($("h3",null,"Divisions"));
 const t=$("div","tags");DIVS.forEach(x=>{const a=$("a",null,x);a.href="#division-"+slug(x);a.title="See "+x+" standings, games and bracket";a.onclick=e=>{e.preventDefault();divSel=x;try{localStorage.setItem("jf-div",x)}catch(_){}tab="division";try{location.hash="division-"+slug(x)}catch(_){}render();scrollTo(0,0)};t.appendChild(a)});b.appendChild(t);w.appendChild(b);
@@ -158,7 +159,16 @@ b.appendChild($("p",null,"Game times and courts can change. If you see a change,
 const bt=$("div","btns");bt.appendChild(go("See my division","division"));bt.appendChild(go("Find my team","team",1));bt.appendChild(go("Saturday games","saturday",1));bt.appendChild(go("Sunday games","sunday",1));b.appendChild(bt);w.appendChild(b);
 b=$("div","blk");b.appendChild($("h3",null,"Weekend information"));
 const ul=$("ul");ul.style.cssText="margin:0;padding-left:20px;font:400 15px/1.7 var(--body)";
-["Games follow Dayton Metro Basketball rules.","Games are four 6-minute quarters."].forEach(x=>ul.appendChild($("li",null,x)));b.appendChild(ul);w.appendChild(b);
+["Doors open at 8:30 AM on Saturday and 11:30 AM on Sunday.","Admission is $5 per person per day. Kids 12 and under are free.","Each team gets 2 coaches in free. Coaches need to sign in.","Concessions are available all weekend.","Each team brings its own scorebook person.","The home team (Light) provides the clock person.","The winning team in each division receives medals.","Schedules, standings and brackets are right here on this page.","Games follow Dayton Metro rules. See Game rules below."].forEach(x=>ul.appendChild($("li",null,x)));b.appendChild(ul);w.appendChild(b);
+b=$("div","blk");b.appendChild($("h3",null,"Game rules"));
+b.appendChild($("p",null,"JamFest uses the Dayton Metro Winter Conference rules for 2026-27. Here are the ones families and coaches ask about most."));
+const rules=[["Game basics",["Games are four 6-minute quarters. The clock stops per Ohio High School rules.","Overtime periods are 3 minutes.","Players use a 28.5 size basketball.","All other rules follow OHSAA and NFHS standards."]],
+["Hoops and free throws",["Hoops are 9 feet for 3rd grade boys and girls and 4th grade girls. All other divisions use 10 feet.","In 3rd and 4th grade, free throws are shot 18 inches in from the free throw line. If the hoops are overhang, free throws are shot from the regular foul line."]],
+["Defense",["3rd grade requires man to man defense until the final 2 minutes. Defenders must guard a player but can help in the lane and the low block area. Isolating a player on one side of the court is not allowed.","In all other grades, any defense is allowed in the frontcourt.","No backcourt defense: 3rd grade until the final 2 minutes, 4th grade until the 4th quarter, 5th grade until the second half, and 6th grade the entire game.","There is no backcourt defense when a team leads by 15 points.","In 3rd grade overtime, backcourt and zone defense are allowed."]],
+["Running clock",["The clock runs without stopping once a team is up by 25 points. It only stops for timeouts.","The clock goes back to normal when the lead drops to 20 points or fewer."]],
+["Coaches, scorers and fans",["Only 1 coach per team can stand during the game. Other coaches stay seated.","After a technical foul on a bench, no coaches may stand for the rest of the game.","Scorekeepers and scoreboard operators do not coach, critique officials or make noise. They may only ask officials about a foul or timeout.","Ejected coaches, players and spectators receive a 4 game league suspension. Fighting can lead to a longer suspension."]],
+["Eligibility",["Players must live in the school district of their organization. Open enrollment does not count.","A player who has played with one organization cannot move to another without approval from the league director.","If there is an eligibility question during a game, finish the game, write down the issue, and file a protest with the winter league director, Brett Bush."]]];
+rules.forEach(r=>{const dt=$("details");dt.appendChild($("summary",null,r[0]));const u=$("ul");r[1].forEach(x=>u.appendChild($("li",null,x)));dt.appendChild(u);b.appendChild(dt)});w.appendChild(b);
 b=$("div","blk");b.appendChild($("h3",null,"The facility"));
 b.appendChild($("p",null,"Games are played at the Athletes in Action Sports Complex & Retreat Center, a 250-acre campus in Xenia, Ohio. Our indoor home, the John Wooden Family Fieldhouse, has four collegiate-size courts and seats 1,200."));
 b.appendChild($("p",null,"On the schedule, courts are named Court 1, Court 2, Court 3, Court 4A, Court 4B, and the Championship Court."));
