@@ -79,7 +79,7 @@ nav.tabs button:focus-visible,.chip:focus-visible,.pick:focus-visible,input:focu
 .girls .tag{background:#990000}
 .round{color:var(--red);font:700 11px var(--head);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
 .tm{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font:500 15px var(--body)}
-.tm .ha{font:700 10px var(--head);letter-spacing:.08em;text-transform:uppercase;font-style:normal;padding:2px 5px;margin-right:8px;border:1px solid var(--line);color:var(--gray);vertical-align:2px}.tm .ha.home{background:#fff;border-color:#003366;color:#003366}.tm .ha.away{background:#003366;border-color:#003366;color:#fff}
+.tm .ha,.lg .ha{display:inline-block;font:700 11px var(--head);letter-spacing:.08em;text-transform:uppercase;font-style:normal;padding:3px 7px;margin-right:8px;border:2px solid #003366;vertical-align:1px;min-width:48px;text-align:center}.lg{margin:0 0 12px;font:500 13px var(--body);color:var(--gray)}.lg .ha{margin-right:6px}.lg span+span{margin-left:14px}.ha.home{background:#fff;color:#003366}.ha.away{background:#003366;color:#fff}
 .tm .sc{font:700 16px var(--head);min-width:28px;text-align:right}
 .tm.w{font-weight:700}.tm.l{color:var(--gray)}
 .tm.ph{color:var(--silver);font-style:italic}
@@ -204,7 +204,8 @@ c=$("div","card");h=$("h2",null,d+" pool games");h.appendChild($("small",null,P.
 const L=G.filter(g=>g.div===d&&!g.pool).sort((a,b)=>(a.day===b.day?0:a.day==="Saturday"?-1:1)||a.m-b.m);
 c=$("div","card");c.appendChild($("h2",null,d+" bracket"));const n=$("p","note",BR_NOTE[d]);n.style.padding="10px 14px 0";c.appendChild(n);bk=$("div","bk");L.forEach(g=>bk.appendChild(gameCard(g,true)));c.appendChild(bk);
 const ch=L.find(g=>g.round==="Championship");const d2=$("div","champ");d2.appendChild($("b",null,"Champion"));let nm="TBD";if(ch&&ch.fin){nm=+ch.sa>+ch.sb?ch.a:ch.b}d2.appendChild($("span",null,nm));c.appendChild(d2);f.appendChild(c);return f}
-function render(){tabsUI();app.textContent="";app.appendChild(tab==="about"?aboutView():tab==="division"?divisionView():tab==="saturday"?day("Saturday"):tab==="sunday"?day("Sunday"):tab==="standings"?standingsView():tab==="brackets"?bracketsView():teamView())}
+function legend(){const l=$("div","lg");const a=$("span");a.appendChild($("em","ha home","Home"));a.appendChild(document.createTextNode("listed first, wears light"));const b=$("span");b.appendChild($("em","ha away","Away"));b.appendChild(document.createTextNode("listed second"));l.appendChild(a);l.appendChild(b);return l}
+function render(){tabsUI();app.textContent="";if(["saturday","sunday","division","brackets","team"].includes(tab))app.appendChild(legend());app.appendChild(tab==="about"?aboutView():tab==="division"?divisionView():tab==="saturday"?day("Saturday"):tab==="sunday"?day("Sunday"):tab==="standings"?standingsView():tab==="brackets"?bracketsView():teamView())}
 addEventListener("hashchange",()=>{if(route(location.hash.slice(1)))render()});
 if(!route(location.hash.slice(1)))tab="about";render();
 const SHEET_ID="106rEqIJE26uu0aUzTq6C3FjxTgpu9K0IqAMGzsJSBU8";const SHEET_URLS=["https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/export?format=csv&gid=3001","https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq?tqx=out:csv&gid=3001"];
