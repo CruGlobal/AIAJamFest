@@ -93,6 +93,20 @@ header{height:112px;flex:none;display:flex;align-items:center;gap:28px;border-bo
 #res .nk.up .t{color:#cfd9e6;font-weight:600}
 #res .bar{flex:none;height:12px;background:#d3dbe6}
 #res .bar i{display:block;height:100%;width:100%;background:var(--red);transform-origin:0 0}
+#res .sg{flex:1;min-height:0;display:grid;gap:16px;padding:16px;background:#e9eef4}
+.sd{background:#fff;border-radius:12px;padding:12px 20px 10px;display:flex;flex-direction:column;min-width:0;min-height:0;border:2px solid #d3dbe6}
+.sd h3{margin:0 0 6px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.sd h3 b{font:400 46px/1 var(--display);text-transform:uppercase;color:var(--red);letter-spacing:.02em}
+.sd h3 small{font:600 17px var(--body);color:#5b6f88}
+.sd table{width:100%;border-collapse:collapse;font:700 24px/1.1 var(--head)}
+.sd th{font:800 15px var(--head);letter-spacing:.1em;text-transform:uppercase;color:#6a7d95;text-align:right;padding:4px 6px;border-bottom:3px solid #d3dbe6}
+.sd th:nth-child(2),.sd td:nth-child(2){text-align:left}
+.sd td{padding:5px 6px;text-align:right;border-bottom:2px solid #eef2f6;font-variant-numeric:tabular-nums}
+.sd td:first-child,.sd th:first-child{text-align:center;width:44px;color:#6a7d95}
+.sd td:nth-child(2){font-weight:800;color:var(--navy-dark);line-height:1.05}
+
+.sd td.w{font-weight:800;color:var(--navy-dark)}
+.sg.girls .sd table{font-size:32px}.sg.girls .sd td{padding:13px 8px}.sg.girls .sd th{font-size:18px}
 .col2{display:grid;grid-template-rows:1fr 1fr;gap:20px;min-height:0}
 </style>
 </head>
@@ -256,19 +270,54 @@ function nowStrip(){
     return '<div class="nk'+(up?" up":"")+'"><div class="c">'+esc(c)+'</div><div class="d">'+esc(g.div)+' · '+(up?"Up next "+esc(g.time):"Playing now")+'</div><div class="t">'+esc(nm(g.a))+' vs '+esc(nm(g.b))+'</div></div>';
   }).join("");
 }
+const STAND_MS=(+P.get("dur")?+P.get("dur")*2000:60000);   // one minute, split into a boys page and a girls page
+let lastStandKey=-1,standStart=0,standPage=-1,standForced=false;
+const BOYS=["Boys 3rd","Boys 4th","Boys 5th","Boys 6th"],GIRLS=["Girls 4th","Girls 5th","Girls 6th"];
+function standingsOf(div){
+  const Pg=games.filter(g=>g.div===div&&g.round==="Pool"),T={};
+  Pg.forEach(g=>{[g.a,g.b].forEach(n=>{T[n]=T[n]||{n,w:0,l:0,pf:0,pa:0,gp:0}});
+    if(isFinal(g)){const a=+g.sa,b=+g.sb,A=T[g.a],B=T[g.b];A.gp++;B.gp++;A.pf+=a;A.pa+=b;B.pf+=b;B.pa+=a;if(a>b){A.w++;B.l++}else{B.w++;A.l++}}});
+  return{L:Object.values(T).sort((x,y)=>y.w-x.w||y.pf-x.pf||x.pa-y.pa||x.n.localeCompare(y.n)),done:Pg.filter(isFinal).length,total:Pg.length};
+}
+function standingsHTML(page){
+  const divs=page===0?BOYS:GIRLS,cols=page===0?2:3;
+  const cards=divs.map(d=>{const s=standingsOf(d);
+    return '<div class="sd"><h3><b>'+esc(d)+'</b><small>Pool games final: '+s.done+' of '+s.total+'</small></h3><table><tr><th>#</th><th>Team</th><th>W</th><th>L</th><th>PF</th><th>PA</th></tr>'
+     +s.L.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.n)+'</td><td class="w">'+r.w+'</td><td>'+r.l+'</td><td>'+r.pf+'</td><td>'+r.pa+'</td></tr>').join("")+'</table></div>'}).join("");
+  return '<div class="rh"><h2>Division standings</h2><div class="meta">Saturday · Pool play<small>'+(page===0?"Boys divisions":"Girls divisions")+' · ranked by wins, then points for</small></div></div>'
+   +'<div class="sg'+(page===1?" girls":"")+'" style="grid-template-columns:repeat('+cols+',1fr);'+(page===0?"grid-template-rows:1fr 1fr":"")+'">'+cards+'</div><div class="bar"><i id="barfill"></i></div>';
+}
+function standDue(){
+  const now=getNow();
+  if(now.day!=="Sat"||now.min<540||now.min>1140)return false;   // 9:00 AM to 7:00 PM Saturday
+  const key=Math.floor(now.min/30);
+  if(key===lastStandKey||now.min%30<20)return false;             // shows at :20 and :50 each hour
+  return games.some(g=>g.round==="Pool"&&isFinal(g));
+}
 function tickRes(){
   const el=document.getElementById("res"),t=Date.now();
+  if(mode==="stand"){
+    if(t>=until){mode="sched";until=0;el.classList.remove("on");el.innerHTML="";return}
+    const pg=Math.floor((t-standStart)/(STAND_MS/2))>0?1:0;
+    if(pg!==standPage){standPage=pg;el.innerHTML=standingsHTML(pg);const f=document.getElementById("barfill");f.style.transition="none";f.style.transform="scaleX("+(1-(t-standStart)/STAND_MS)+")";f.getBoundingClientRect();f.style.transition="transform "+(STAND_MS-(t-standStart))+"ms linear";f.style.transform="scaleX(0)"}
+    return;
+  }
   if(mode==="result"&&t>=until){mode="sched";curRes=null;until=t+(queue.length?dur:0);el.classList.remove("on");el.innerHTML="";if(!queue.length){total=0;shown=0}}
   else if(mode==="sched"&&t>=until&&queue.length){
     curRes=queue.shift();shown++;mode="result";dur=curRes.type==="game"?GAME_MS:RES_MS;until=t+dur;
     el.innerHTML=slotHTML(curRes);el.classList.add("on");if(curRes.type!=="game")nowStrip();
     const f=document.getElementById("barfill");f.style.transition="none";f.style.transform="scaleX(1)";f.getBoundingClientRect();f.style.transition="transform "+dur+"ms linear";f.style.transform="scaleX(0)";
   }
+  else if(mode==="sched"&&t>=until&&!queue.length&&(standForced||standDue())){
+    standForced=false;lastStandKey=Math.floor(getNow().min/30);mode="stand";standStart=t;until=t+STAND_MS;standPage=-1;el.classList.add("on");
+    tickRes();return;
+  }
   if(mode==="result"&&curRes&&curRes.type!=="game")nowStrip();
 }
 setInterval(tickRes,1000);
 // Test links (add &dur=6 to speed up):  ?demo=game = two single games   ?demo=slot = one finished slot   ?demo=all = both together
-if(P.get("demo")){setTimeout(()=>{const d=P.get("demo");baseline=true;const sl=games.filter(g=>g.day==="Sat"&&g.time==="9:00 AM");sl.forEach((g,i)=>{if(d==="game"&&i>1)return;g.sa=String(38+i*5);g.sb=String(22+i*3)});detect(sl,{noGames:d==="slot",noSlots:d==="game"})},800)}
+if(P.get("demo")==="standings"){games.filter(g=>g.round==="Pool"&&g.day==="Sat"&&g.min<=toMin("11:10 AM")).forEach((g,i)=>{g.sa=String(30+i*3);g.sb=String(20+i*2)});standForced=true}
+else if(P.get("demo")){setTimeout(()=>{const d=P.get("demo");baseline=true;const sl=games.filter(g=>g.day==="Sat"&&g.time==="9:00 AM");sl.forEach((g,i)=>{if(d==="game"&&i>1)return;g.sa=String(38+i*5);g.sb=String(22+i*3)});detect(sl,{noGames:d==="slot",noSlots:d==="game"})},800)}
 let lastSig=JSON.stringify(RAW),lastOk=null;
 async function pull(){for(const U of SHEET_URLS){try{const res=await fetch(U+"&t="+Date.now(),{cache:"no-store"});if(!res.ok)throw 0;const rows=parseCSV(await res.text()).slice(2);
 const out=[];rows.forEach(r=>{if(!/^\d+$/.test((r[0]||"").trim()))return;const t=(r[2]||"").trim();if(!/\d+:\d+ (AM|PM)/.test(t))return;out.push([+r[0],(r[1]||"").startsWith("Sat")?"Sat":"Sun",t,(r[3]||"").trim(),(r[4]||"").trim(),(r[5]||"").trim(),(r[6]||"").trim(),(r[7]||"").trim(),(r[8]||"").trim(),(r[9]||"").trim()])});
