@@ -204,38 +204,44 @@ addEventListener("resize",fit);fit();
 
 /* ---- data: reads the Score Entry tab of the Sheet so changes show up on their own ---- */
 /* ---- slot results: when every game in a time slot has a final score, show them all on one screen for 30 s, then the schedule for 30 s ---- */
-const RES_MS=(+P.get("dur")||30)*1000;
+const RES_MS=(+P.get("dur")||30)*1000;      // slot summary
+const GAME_MS=(+P.get("dur")||15)*1000;     // single game
 const seen=new Map();          // "Sat|9:00 AM" -> signature of the scores already announced
+const seenG=new Map();         // game number -> "scoreA-scoreB" already announced
 const queue=[];
-let baseline=false,mode="sched",until=0,curRes=null,total=0,shown=0;
+let baseline=false,mode="sched",until=0,curRes=null,total=0,shown=0,dur=RES_MS;
 function isFinal(g){return g.sa!==""&&g.sb!==""&&!isNaN(+g.sa)&&!isNaN(+g.sb)}
-function detect(list){
+function detect(list,opt){
+  opt=opt||{};
   const slots=new Map();
   list.forEach(g=>{const k=g.day+"|"+g.time;if(!slots.has(k))slots.set(k,[]);slots.get(k).push(g)});
-  const fresh=[];
-  slots.forEach((gs,k)=>{
+  const freshG=[];
+  list.forEach(g=>{if(!isFinal(g))return;const k=g.sa+"-"+g.sb;if(seenG.get(g.n)!==k){seenG.set(g.n,k);if(baseline&&!opt.noGames)freshG.push(g)}});
+  const out=[];
+  [...slots.keys()].sort((a,b)=>{const x=slots.get(a)[0],y=slots.get(b)[0];return (x.day===y.day?0:x.day==="Sat"?-1:1)||x.min-y.min}).forEach(k=>{
+    const gs=slots.get(k);
+    freshG.filter(g=>g.day+"|"+g.time===k).sort((a,b)=>a.n-b.n).forEach(g=>out.push({type:"game",key:"g"+g.n,games:[g],day:g.day,time:g.time}));
     if(!gs.every(isFinal))return;
     const sig=gs.slice().sort((a,b)=>a.n-b.n).map(g=>g.n+":"+g.sa+"-"+g.sb).join("|");
-    if(seen.get(k)!==sig){seen.set(k,sig);if(baseline)fresh.push({key:k,day:gs[0].day,min:gs[0].min,time:gs[0].time,games:gs.slice().sort((a,b)=>courtRank(a.court)-courtRank(b.court))})}
+    if(seen.get(k)!==sig){seen.set(k,sig);if(baseline&&!opt.noSlots)out.push({type:"slot",key:k,day:gs[0].day,time:gs[0].time,games:gs.slice().sort((a,b)=>courtRank(a.court)-courtRank(b.court))})}
   });
-  fresh.sort((a,b)=>(a.day===b.day?0:a.day==="Sat"?-1:1)||a.min-b.min);
-  fresh.forEach(s=>{const i=queue.findIndex(q=>q.key===s.key);if(i>=0)queue.splice(i,1);queue.push(s)});
+  out.forEach(s=>{const i=queue.findIndex(q=>q.key===s.key);if(i>=0)queue.splice(i,1);queue.push(s)});
   baseline=true;
-  if(fresh.length&&mode==="sched"&&!curRes){total=queue.length;shown=0}else if(fresh.length){total=queue.length+shown}
+  if(out.length&&mode==="sched"&&!curRes){total=queue.length;shown=0}else if(out.length){total=queue.length+shown}
 }
 const COURT_ORDER=["Championship Court","Court 1","Court 2","Court 3","Court 4B","Court 4A"];
 function courtRank(c){const i=COURT_ORDER.indexOf(c);return i<0?99:i}
 function slotHTML(s){
-  const n=s.games.length,size=n<=1?"g1":n===2?"g2":n<=4?"g3":"g5";
+  const isG=s.type==='game',n=s.games.length,size=n<=1?"g1":n===2?"g2":n<=4?"g3":"g5";
   const cols=n<=1?1:n===2?2:n===3?3:n===4?2:n<=6?3:4;
   const cards=s.games.map(g=>{
     const a=+g.sa,b=+g.sb,aw=a>b,bw=b>a,champ=/champ/i.test(g.round)&&g.round!=="Pool";
     const row=(nm,sc,w,l)=>'<div class="rr'+(w?" w":"")+(l?" l":"")+'"><div class="rn">'+esc(nm)+(w&&champ?'<span class="win">Champions</span>':"")+'</div><div class="rs">'+esc(sc)+'</div></div>';
     return '<div class="rc"><div class="rct"><b>'+esc(g.court)+'</b><span class="chip">'+esc(g.div)+'</span>'+(g.round&&g.round!=="Pool"?'<span class="chip ro">'+esc(g.round)+'</span>':"")+'</div>'+row(g.a,g.sa,aw,bw)+row(g.b,g.sb,bw,aw)+'</div>';
   }).join("");
-  return '<div class="rh"><h2>Final scores</h2><div class="meta">'+(s.day==="Sat"?"Saturday":"Sunday")+' · '+esc(s.time)+' games<small>'+(total>1?"Round "+Math.min(shown,total)+" of "+total:"All games finished")+'</small></div></div>'
+  return '<div class="rh"><h2>'+(isG?"Final score":"Final scores")+'</h2><div class="meta">'+(s.day==="Sat"?"Saturday":"Sunday")+' · '+esc(s.time)+(isG?"":" games")+'<small>'+(total>1?"Result "+Math.min(shown,total)+" of "+total:isG?"Just finished":"All games finished")+'</small></div></div>'
    +'<div class="rg '+size+'" style="grid-template-columns:repeat('+cols+',1fr)">'+cards+'</div>'
-   +'<div class="ns"><div class="nl"><i></i>On the courts right now</div><div class="nc" id="nc"></div></div><div class="bar"><i id="barfill"></i></div>';
+   +(isG?"":'<div class="ns"><div class="nl"><i></i>On the courts right now</div><div class="nc" id="nc"></div></div>')+'<div class="bar"><i id="barfill"></i></div>';
 }
 function nowStrip(){
   const now=getNow(),D=DAYS[now.day],courts=[].concat(...D.cells).sort((a,b)=>courtRank(a)-courtRank(b));
@@ -252,17 +258,17 @@ function nowStrip(){
 }
 function tickRes(){
   const el=document.getElementById("res"),t=Date.now();
-  if(mode==="result"&&t>=until){mode="sched";curRes=null;until=t+(queue.length?RES_MS:0);el.classList.remove("on");el.innerHTML="";if(!queue.length){total=0;shown=0}}
+  if(mode==="result"&&t>=until){mode="sched";curRes=null;until=t+(queue.length?dur:0);el.classList.remove("on");el.innerHTML="";if(!queue.length){total=0;shown=0}}
   else if(mode==="sched"&&t>=until&&queue.length){
-    curRes=queue.shift();shown++;mode="result";until=t+RES_MS;
-    el.innerHTML=slotHTML(curRes);el.classList.add("on");nowStrip();
-    const f=document.getElementById("barfill");f.style.transition="none";f.style.transform="scaleX(1)";f.getBoundingClientRect();f.style.transition="transform "+RES_MS+"ms linear";f.style.transform="scaleX(0)";
+    curRes=queue.shift();shown++;mode="result";dur=curRes.type==="game"?GAME_MS:RES_MS;until=t+dur;
+    el.innerHTML=slotHTML(curRes);el.classList.add("on");if(curRes.type!=="game")nowStrip();
+    const f=document.getElementById("barfill");f.style.transition="none";f.style.transform="scaleX(1)";f.getBoundingClientRect();f.style.transition="transform "+dur+"ms linear";f.style.transform="scaleX(0)";
   }
-  if(mode==="result")nowStrip();
+  if(mode==="result"&&curRes&&curRes.type!=="game")nowStrip();
 }
 setInterval(tickRes,1000);
-// Test: tv.html?demo=1&dur=6 shows one sample slot (the 9:00 AM games) with made-up scores. demo=2 adds the 10:05 AM slot.
-if(P.get("demo")){setTimeout(()=>{const n=Math.min(+P.get("demo")||1,3),times=["9:00 AM","10:05 AM","11:10 AM"].slice(0,n);baseline=true;const all=[];times.forEach((tm,k)=>games.filter(g=>g.day==="Sat"&&g.time===tm).forEach((g,i)=>{g.sa=String(38+i*5+k);g.sb=String(22+i*3)}));detect(games.filter(g=>g.day==="Sat"))},800)}
+// Test links (add &dur=6 to speed up):  ?demo=game = two single games   ?demo=slot = one finished slot   ?demo=all = both together
+if(P.get("demo")){setTimeout(()=>{const d=P.get("demo");baseline=true;const sl=games.filter(g=>g.day==="Sat"&&g.time==="9:00 AM");sl.forEach((g,i)=>{if(d==="game"&&i>1)return;g.sa=String(38+i*5);g.sb=String(22+i*3)});detect(sl,{noGames:d==="slot",noSlots:d==="game"})},800)}
 let lastSig=JSON.stringify(RAW),lastOk=null;
 async function pull(){for(const U of SHEET_URLS){try{const res=await fetch(U+"&t="+Date.now(),{cache:"no-store"});if(!res.ok)throw 0;const rows=parseCSV(await res.text()).slice(2);
 const out=[];rows.forEach(r=>{if(!/^\d+$/.test((r[0]||"").trim()))return;const t=(r[2]||"").trim();if(!/\d+:\d+ (AM|PM)/.test(t))return;out.push([+r[0],(r[1]||"").startsWith("Sat")?"Sat":"Sun",t,(r[3]||"").trim(),(r[4]||"").trim(),(r[5]||"").trim(),(r[6]||"").trim(),(r[7]||"").trim(),(r[8]||"").trim(),(r[9]||"").trim()])});
