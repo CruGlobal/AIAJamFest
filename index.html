@@ -79,6 +79,7 @@ nav.tabs button:focus-visible,.chip:focus-visible,.pick:focus-visible,input:focu
 .girls .tag{background:#990000}
 .round{color:var(--red);font:700 11px var(--head);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
 .tm{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font:500 15px var(--body)}
+.tm .ha{font:700 10px var(--head);letter-spacing:.08em;text-transform:uppercase;font-style:normal;padding:2px 5px;margin-right:8px;border:1px solid var(--line);color:var(--gray);vertical-align:2px}.tm .ha.home{background:#003366;border-color:#003366;color:#fff}
 .tm .sc{font:700 16px var(--head);min-width:28px;text-align:right}
 .tm.w{font-weight:700}.tm.l{color:var(--gray)}
 .tm.ph{color:var(--silver);font-style:italic}
@@ -130,12 +131,12 @@ try{team=localStorage.getItem("jf-team")}catch(e){}
 const TABS=[["about","About"],["division","By division"],["saturday","Saturday"],["sunday","Sunday"],["standings","Standings"],["brackets","Brackets"],["team","My team"]];
 function tabsUI(){const t=document.getElementById("tabs");t.textContent="";TABS.forEach(([k,l])=>{const b=$("button",null,l);b.setAttribute("role","tab");b.setAttribute("aria-selected",k===tab);b.onclick=()=>{tab=k;try{location.hash=k}catch(e){}render()};t.appendChild(b)})}
 function chips(){const w=$("div","chips");["All",...DIVS].forEach(d=>{const b=$("button","chip",d);b.setAttribute("aria-pressed",filt===d);b.onclick=()=>{filt=d;render()};w.appendChild(b)});return w}
-function teamRow(name,sc,cls,ph){const r=$("div","tm "+cls+(ph?" ph":""));r.appendChild($("span",null,name));r.appendChild($("span","sc",sc));return r}
+function teamRow(name,sc,cls,ph,lab){const r=$("div","tm "+cls+(ph?" ph":""));const nm=$("span",null);if(lab)nm.appendChild($("em","ha "+lab.toLowerCase(),lab));nm.appendChild(document.createTextNode(name));r.appendChild(nm);r.appendChild($("span","sc",sc));return r}
 function gameCard(g,showDay){const c=$("div","g"+(g.div.startsWith("Girls")?" girls":""));const m=$("div","meta");m.appendChild($("span",null,(showDay?g.day.slice(0,3)+" ":"")+(showDay?g.time+" · ":"")+g.court));m.appendChild($("span","tag",g.div));c.appendChild(m);
 if(!g.pool)c.appendChild($("div","round",g.round));
 const ph=PLACE[g.div+"|"+g.round]||["",""];const ta=g.a==="TBD",tb=g.b==="TBD";
 let ca="",cb="";if(g.fin){const a=+g.sa,b=+g.sb;ca=a>b?"w":"l";cb=b>a?"w":"l"}
-c.appendChild(teamRow(ta?"TBD ("+ph[0]+")":g.a,g.fin?g.sa:"",ca,ta));c.appendChild(teamRow(tb?"TBD ("+ph[1]+")":g.b,g.fin?g.sb:"",cb,tb));
+c.appendChild(teamRow(ta?"TBD ("+ph[0]+")":g.a,g.fin?g.sa:"",ca,ta,"Home"));c.appendChild(teamRow(tb?"TBD ("+ph[1]+")":g.b,g.fin?g.sb:"",cb,tb,"Away"));
 if(g.fin)c.appendChild($("div","fin","Final"));return c}
 function day(d){const f=$("div");f.appendChild($("p","note","Showing "+d+". Pick a division to narrow the list."));f.appendChild(chips());
 const L=G.filter(g=>g.day===d&&(filt==="All"||g.div===filt));if(!L.length){f.appendChild($("div","empty","No games for this division on "+d+"."));return f}
@@ -159,7 +160,7 @@ b.appendChild($("p",null,"Game times and courts can change. If you see a change,
 const bt=$("div","btns");bt.appendChild(go("See my division","division"));bt.appendChild(go("Find my team","team",1));bt.appendChild(go("Saturday games","saturday",1));bt.appendChild(go("Sunday games","sunday",1));b.appendChild(bt);w.appendChild(b);
 b=$("div","blk");b.appendChild($("h3",null,"Weekend information"));
 const ul=$("ul");ul.style.cssText="margin:0;padding-left:20px;font:400 15px/1.7 var(--body)";
-["Doors open at 8:30 AM on Saturday and 11:30 AM on Sunday.","Admission is $5 per person per day. Kids 12 and under are free.","Each team gets 2 coaches in free. Coaches need to sign in.","Concessions are available all weekend.","Each team brings its own scorebook person.","The home team (Light) provides the clock person.","The winning team in each division receives medals.","Schedules, standings and brackets are right here on this page.","Games follow Dayton Metro rules. See Game rules below."].forEach(x=>ul.appendChild($("li",null,x)));b.appendChild(ul);w.appendChild(b);
+["Doors open at 8:30 AM on Saturday and 11:30 AM on Sunday.","Admission is $5 per person per day. Kids 12 and under are free.","Each team gets 2 coaches in free. Coaches need to sign in.","Concessions are available all weekend.","Each team brings its own scorebook person.","The home team (Light) provides the clock person. Home is listed first on every game and is marked HOME on this page.","The winning team in each division receives medals.","Schedules, standings and brackets are right here on this page.","Games follow Dayton Metro rules. See Game rules below."].forEach(x=>ul.appendChild($("li",null,x)));b.appendChild(ul);w.appendChild(b);
 b=$("div","blk");b.appendChild($("h3",null,"Game rules"));
 b.appendChild($("p",null,"JamFest uses the Dayton Metro Winter Conference rules for 2026-27. Here are the ones families and coaches ask about most."));
 const rules=[["Game basics",["Games are four 6-minute quarters. The clock stops per Ohio High School rules.","Overtime periods are 3 minutes.","Players use a 28.5 size basketball.","All other rules follow OHSAA and NFHS standards."]],
