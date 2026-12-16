@@ -59,6 +59,27 @@ header{height:112px;flex:none;display:flex;align-items:center;gap:28px;border-bo
 .half .nm{font-size:32px}.half .sc{font-size:50px}.half .now{padding:10px 20px}.half .ch h2{font-size:40px}
 .half .next .nm{font-size:25px}
 .wide .nm{font-size:52px}.wide .sc{font-size:84px}.wide .ha{font-size:18px}.wide .next .nm{font-size:38px}.wide .tm{padding:14px 0}
+#res{position:absolute;left:28px;right:28px;top:146px;bottom:26px;border-radius:18px;overflow:hidden;background:#fff;color:var(--navy-dark);display:none;flex-direction:column;border:3px solid #17508f;z-index:5}
+#res.on{display:flex;animation:pop .5s ease-out}
+@keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+#res .rh{flex:none;background:var(--red);color:#fff;padding:16px 40px;display:flex;align-items:center;gap:22px}
+#res .rh h2{margin:0;font:400 78px/1 var(--display);text-transform:uppercase;letter-spacing:.02em}
+#res .rh .meta{font:700 28px var(--head);letter-spacing:.05em;text-transform:uppercase;margin-left:auto;text-align:right;line-height:1.25}
+#res .rh .meta small{display:block;font:600 22px var(--body);letter-spacing:.03em;text-transform:none;opacity:.9}
+#res .rb{flex:1;display:flex;flex-direction:column;justify-content:center;padding:10px 70px;min-height:0}
+#res .chips{margin-bottom:18px;display:flex;gap:12px}
+#res .chips .chip{font-size:26px;padding:7px 18px}
+#res .rt{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+#res .rt+.rt{border-top:5px solid #e1e7ee}
+#res .rn{font:800 96px/1.05 var(--head);letter-spacing:-.02em}
+#res .rn .ha{font-size:24px;margin-bottom:6px}
+#res .rs{font:800 190px/1 var(--head);min-width:300px;text-align:right}
+#res .rt.w .rs{color:var(--red)}
+#res .rt.l .rn,#res .rt.l .rs{color:#8896a8}
+#res .win{display:inline-block;margin-left:22px;font:800 26px var(--head);letter-spacing:.12em;text-transform:uppercase;background:var(--gold);color:var(--navy-dark);padding:6px 16px;border-radius:8px;vertical-align:middle}
+#res .rf{flex:none;background:var(--navy-dark);color:#fff;padding:12px 40px;font:700 26px var(--head);letter-spacing:.1em;text-transform:uppercase;display:flex;justify-content:space-between}
+#res .bar{flex:none;height:12px;background:#d3dbe6}
+#res .bar i{display:block;height:100%;width:100%;background:var(--red);transform-origin:0 0}
 .col2{display:grid;grid-template-rows:1fr 1fr;gap:20px;min-height:0}
 </style>
 </head>
@@ -72,6 +93,7 @@ header{height:112px;flex:none;display:flex;align-items:center;gap:28px;border-bo
 <div class="clock" id="clock"></div>
 </header>
 <div id="board"></div>
+<div id="res"></div>
 <div class="foot" id="foot"></div>
 </div>
 <script>
@@ -168,10 +190,44 @@ function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080),st=document.ge
 addEventListener("resize",fit);fit();
 
 /* ---- data: reads the Score Entry tab of the Sheet so changes show up on their own ---- */
+/* ---- final-score announcements: show each new result for 30 s, then the schedule for 30 s ---- */
+const RES_MS=(+P.get("dur")||30)*1000;
+const seen=new Map();          // game number -> "scoreA-scoreB" already announced
+const queue=[];
+let baseline=false,mode="sched",until=0,curRes=null,total=0,shown=0;
+function isFinal(g){return g.sa!==""&&g.sb!==""&&!isNaN(+g.sa)&&!isNaN(+g.sb)}
+function detect(list){
+  const fresh=[];
+  list.forEach(g=>{if(!isFinal(g))return;const k=g.sa+"-"+g.sb;if(seen.get(g.n)!==k){seen.set(g.n,k);if(baseline)fresh.push(g)}});
+  fresh.sort((a,b)=>(a.day===b.day?0:a.day==="Sat"?-1:1)||a.min-b.min||a.n-b.n);
+  fresh.forEach(g=>{const i=queue.findIndex(q=>q.n===g.n);if(i>=0)queue.splice(i,1);queue.push(g)});
+  baseline=true;
+  if(fresh.length){total=queue.length+(mode==="result"?1:0);if(mode==="sched"&&!curRes)shown=0}
+}
+function resultHTML(g){
+  const a=+g.sa,b=+g.sb,aw=a>b,bw=b>a,champ=/champ/i.test(g.round)&&g.round!=="Pool";
+  const row=(nm,sc,w,l,home)=>'<div class="rt'+(w?" w":"")+(l?" l":"")+'"><div class="rn"><span class="ha">'+(home?"Home":"Away")+'</span>'+esc(nm)+(w&&champ?'<span class="win">Champions</span>':w?'<span class="win">Winner</span>':"")+'</div><div class="rs">'+esc(sc)+'</div></div>';
+  return '<div class="rh"><h2>Final score</h2><div class="meta">'+esc(g.court)+'<small>'+esc(g.day==="Sat"?"Saturday":"Sunday")+' · '+esc(g.time)+'</small></div></div>'
+   +'<div class="rb"><div class="chips"><span class="chip">'+esc(g.div)+'</span>'+(g.round&&g.round!=="Pool"?'<span class="chip ro">'+esc(g.round)+'</span>':"")+'</div>'
+   +row(g.a,g.sa,aw,bw,true)+row(g.b,g.sb,bw,aw,false)+'</div>'
+   +'<div class="rf"><span>Game '+g.n+'</span><span>'+(total>1?"Result "+Math.min(shown,total)+" of "+total:"Just finished")+'</span></div><div class="bar"><i id="barfill"></i></div>';
+}
+function tickRes(){
+  const el=document.getElementById("res"),t=Date.now();
+  if(mode==="result"&&t>=until){mode="sched";curRes=null;until=t+(queue.length?RES_MS:0);el.classList.remove("on");el.innerHTML="";if(!queue.length){total=0;shown=0}}
+  else if(mode==="sched"&&t>=until&&queue.length){
+    curRes=queue.shift();shown++;mode="result";until=t+RES_MS;
+    el.innerHTML=resultHTML(curRes);el.classList.add("on");
+    const f=document.getElementById("barfill");f.style.transition="none";f.style.transform="scaleX(1)";f.getBoundingClientRect();f.style.transition="transform "+RES_MS+"ms linear";f.style.transform="scaleX(0)";
+  }
+}
+setInterval(tickRes,500);
+// Test: tv.html?demo=3&dur=6 shows 3 sample results (short timers) so you can see the flow
+if(P.get("demo")){setTimeout(()=>{const n=Math.min(+P.get("demo")||1,6),s=games.filter(g=>g.day==="Sat"&&g.min===toMin("9:00 AM")).slice(0,n);baseline=true;s.forEach((g,i)=>{g.sa=String(38+i*7);g.sb=String(24+i*3)});detect(s)},800)}
 let lastSig=JSON.stringify(RAW),lastOk=null;
 async function pull(){for(const U of SHEET_URLS){try{const res=await fetch(U+"&t="+Date.now(),{cache:"no-store"});if(!res.ok)throw 0;const rows=parseCSV(await res.text()).slice(2);
 const out=[];rows.forEach(r=>{if(!/^\d+$/.test((r[0]||"").trim()))return;const t=(r[2]||"").trim();if(!/\d+:\d+ (AM|PM)/.test(t))return;out.push([+r[0],(r[1]||"").startsWith("Sat")?"Sat":"Sun",t,(r[3]||"").trim(),(r[4]||"").trim(),(r[5]||"").trim(),(r[6]||"").trim(),(r[7]||"").trim(),(r[8]||"").trim(),(r[9]||"").trim()])});
-if(out.length<40)throw 0;lastOk=new Date();const sig=JSON.stringify(out);if(sig!==lastSig){lastSig=sig;games=out.map(toGame);render()}foot();return}catch(e){}}foot()}
+if(out.length<40)throw 0;lastOk=new Date();const sig=JSON.stringify(out);const ng=out.map(toGame);detect(ng);if(sig!==lastSig){lastSig=sig;games=ng;render()}foot();return}catch(e){}}foot()}
 function foot(){document.getElementById("foot").textContent=lastOk?"Schedule synced "+lastOk.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}):"Showing saved schedule"}
 render();pull();setInterval(pull,30000);setInterval(render,5000);
 </script>
