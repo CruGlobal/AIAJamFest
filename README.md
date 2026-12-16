@@ -11,3 +11,5 @@ When a final score is entered in the Sheet, `tv.html` shows that game full scree
 On Saturday, `tv.html` also shows the division standings twice an hour, starting at :20 and :50 (9:00 AM to 7:00 PM), for one minute: boys divisions for 30 seconds, then girls for 30 seconds. It waits if a score screen is on, and it skips until at least one pool game has a final score. Ranking matches the main app: wins, then points for, then points against. To preview, add `?demo=standings&dur=5`.
 
 Before Saturday the standings also run at :20 and :50 (9:00 AM to 7:00 PM) as a preview, with whatever scores are in the Sheet. On Saturday they wait for the first final score.
+
+Every 15 minutes, day and night (:00, :15, :30, :45), the board floods white for 30 seconds with the full-color Athletes in Action logo and a thank-you to visitors of the John Wooden Family Fieldhouse, then goes back to the schedule. To preview, add `?demo=thanks&dur=5`.
