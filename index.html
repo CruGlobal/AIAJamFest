@@ -55,6 +55,7 @@ nav.tabs button:focus-visible,.chip:focus-visible,.pick:focus-visible,input:focu
 .ab .day span{font:400 14px/1.5 var(--body)}
 .ab .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}
 .ab .tags span{border:1px solid var(--line);padding:5px 10px;font:600 12px var(--head);letter-spacing:.06em;text-transform:uppercase}
+.ab .tags a{border:1px solid var(--line);padding:5px 10px;font:600 12px var(--head);letter-spacing:.06em;text-transform:uppercase;color:inherit;text-decoration:none;cursor:pointer}.ab .tags a:hover,.ab .tags a:focus-visible{border-color:currentColor;text-decoration:underline}
 .ab .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
 .ab .btns a,.ab .btns button{background:var(--red);color:#fff;border:0;padding:11px 18px;font:700 13px var(--head);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;cursor:pointer;border-radius:0}
 .ab .btns a.alt,.ab .btns button.alt{background:#003366}
@@ -149,7 +150,7 @@ const d=$("div","days");
 [["Saturday, Dec 19","Games start at 9:00 AM. Pool play runs most of the day, with the last game starting at 5:40 PM."],["Sunday, Dec 20","Games start at 12:00 PM. Bracket play and championship games, with the last game starting at 5:25 PM."]].forEach(x=>{const c=$("div","day");c.appendChild($("b",null,x[0]));c.appendChild($("span",null,x[1]));d.appendChild(c)});
 w.appendChild(d);
 b=$("div","blk");b.appendChild($("h3",null,"Divisions"));
-const t=$("div","tags");["Boys 3rd","Boys 4th","Boys 5th","Boys 6th","Girls 4th","Girls 5th","Girls 6th"].forEach(x=>t.appendChild($("span",null,x)));b.appendChild(t);w.appendChild(b);
+const t=$("div","tags");DIVS.forEach(x=>{const a=$("a",null,x);a.href="#division-"+slug(x);a.title="See "+x+" standings, games and bracket";a.onclick=e=>{e.preventDefault();divSel=x;try{localStorage.setItem("jf-div",x)}catch(_){}tab="division";try{location.hash="division-"+slug(x)}catch(_){}render();scrollTo(0,0)};t.appendChild(a)});b.appendChild(t);w.appendChild(b);
 b=$("div","blk");b.appendChild($("h3",null,"How the weekend works"));
 b.appendChild($("p",null,"Every team plays pool games first. When all pool games in a division are final, teams are ranked and the top teams move into bracket play. Winners of the final games are crowned champions on Sunday."));
 b.appendChild($("p",null,"Scores and bracket matchups on this page update about once a minute as scores are entered. Open Standings to see where a team ranks, and Brackets to see who plays next."));
