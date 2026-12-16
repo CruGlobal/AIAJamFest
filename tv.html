@@ -151,8 +151,8 @@ function getNow(){
   const g=k=>+f.find(p=>p.type===k).value;
   const ymd=g("year")*10000+g("month")*100+g("day");
   const min=(g("hour")%24)*60+g("minute");
-  if(ymd<20261219)return{day:"Sat",min:-1,pre:true};
-  if(ymd===20261219)return{day:"Sat",min};
+  if(ymd<20261219)return{day:"Sat",min:-1,pre:true,real:min,ymd};
+  if(ymd===20261219)return{day:"Sat",min,ymd};
   if(ymd===20261220)return{day:"Sun",min};
   return{day:"Sun",min:99999,over:true};
 }
@@ -271,7 +271,7 @@ function nowStrip(){
   }).join("");
 }
 const STAND_MS=(+P.get("dur")?+P.get("dur")*2000:60000);   // one minute, split into a boys page and a girls page
-let lastStandKey=-1,standStart=0,standPage=-1,standForced=false;
+let lastStandKey="",standStart=0,standPage=-1,standForced=false;
 const BOYS=["Boys 3rd","Boys 4th","Boys 5th","Boys 6th"],GIRLS=["Girls 4th","Girls 5th","Girls 6th"];
 function standingsOf(div){
   const Pg=games.filter(g=>g.div===div&&g.round==="Pool"),T={};
@@ -287,12 +287,14 @@ function standingsHTML(page){
   return '<div class="rh"><h2>Division standings</h2><div class="meta">Saturday · Pool play<small>'+(page===0?"Boys divisions":"Girls divisions")+' · ranked by wins, then points for</small></div></div>'
    +'<div class="sg'+(page===1?" girls":"")+'" style="grid-template-columns:repeat('+cols+',1fr);'+(page===0?"grid-template-rows:1fr 1fr":"")+'">'+cards+'</div><div class="bar"><i id="barfill"></i></div>';
 }
+function standKey(now){const m=now.pre?now.real:now.min;return (now.ymd||"sim")+":"+Math.floor(m/30)}
 function standDue(){
   const now=getNow();
-  if(now.day!=="Sat"||now.min<540||now.min>1140)return false;   // 9:00 AM to 7:00 PM Saturday
-  const key=Math.floor(now.min/30);
-  if(key===lastStandKey||now.min%30<20)return false;             // shows at :20 and :50 each hour
-  return games.some(g=>g.round==="Pool"&&isFinal(g));
+  if(now.day!=="Sat"||now.over)return false;                      // through Saturday (Sunday has brackets instead)
+  const m=now.pre?now.real:now.min;
+  if(m<540||m>1140)return false;                                    // 9:00 AM to 7:00 PM
+  if(standKey(now)===lastStandKey||m%30<20)return false;            // shows at :20 and :50 each hour
+  return now.pre||games.some(g=>g.round==="Pool"&&isFinal(g));      // before Saturday it runs as a preview; on Saturday it waits for the first score
 }
 function tickRes(){
   const el=document.getElementById("res"),t=Date.now();
@@ -309,7 +311,7 @@ function tickRes(){
     const f=document.getElementById("barfill");f.style.transition="none";f.style.transform="scaleX(1)";f.getBoundingClientRect();f.style.transition="transform "+dur+"ms linear";f.style.transform="scaleX(0)";
   }
   else if(mode==="sched"&&t>=until&&!queue.length&&(standForced||standDue())){
-    standForced=false;lastStandKey=Math.floor(getNow().min/30);mode="stand";standStart=t;until=t+STAND_MS;standPage=-1;el.classList.add("on");
+    standForced=false;lastStandKey=standKey(getNow());mode="stand";standStart=t;until=t+STAND_MS;standPage=-1;el.classList.add("on");
     tickRes();return;
   }
   if(mode==="result"&&curRes&&curRes.type!=="game")nowStrip();
