@@ -141,8 +141,9 @@ if(g.fin)c.appendChild($("div","fin","Final"));return c}
 function day(d){const f=$("div");f.appendChild($("p","note","Showing "+d+". Pick a division to narrow the list."));f.appendChild(chips());
 const L=G.filter(g=>g.day===d&&(filt==="All"||g.div===filt));if(!L.length){f.appendChild($("div","empty","No games for this division on "+d+"."));return f}
 let cur=null,grid=null;L.forEach(g=>{if(g.time!==cur){cur=g.time;const s=$("div","slot");s.appendChild($("h2",null,g.time));f.appendChild(s);grid=$("div","grid");f.appendChild(grid)}grid.appendChild(gameCard(g,false))});return f}
-function standings(div){const P=G.filter(g=>g.div===div&&g.pool);const T={};P.forEach(g=>{[g.a,g.b].forEach(n=>{T[n]=T[n]||{n,w:0,l:0,pf:0,pa:0,gp:0}});if(g.fin){const a=+g.sa,b=+g.sb,A=T[g.a],B=T[g.b];A.gp++;B.gp++;A.pf+=a;A.pa+=b;B.pf+=b;B.pa+=a;if(a>b){A.w++;B.l++}else{B.w++;A.l++}}});
-const L=Object.values(T).sort((x,y)=>y.w-x.w||y.pf-x.pf||x.pa-y.pa||x.n.localeCompare(y.n));return{L,done:P.filter(g=>g.fin).length,total:P.length}}
+function standings(div){const P=G.filter(g=>g.div===div&&g.pool);const T={},R=[];P.forEach(g=>{[g.a,g.b].forEach(n=>{T[n]=T[n]||{n,w:0,l:0,pf:0,pa:0,gp:0,d:0,h:0}});if(g.fin){const a=+g.sa,b=+g.sb,A=T[g.a],B=T[g.b],c=Math.max(-20,Math.min(20,a-b));A.gp++;B.gp++;A.pf+=a;A.pa+=b;B.pf+=b;B.pa+=a;A.d+=c;B.d-=c;if(a>b){A.w++;B.l++;R.push([g.a,g.b])}else{B.w++;A.l++;R.push([g.b,g.a])}}});
+R.forEach(r=>{if(T[r[0]].w===T[r[1]].w)T[r[0]].h++});
+const L=Object.values(T).sort((x,y)=>y.w-x.w||y.h-x.h||y.d-x.d||y.pf-x.pf||x.n.localeCompare(y.n));return{L,done:P.filter(g=>g.fin).length,total:P.length}}
 function aboutView(){const w=$("div","ab");
 const go=(l,k,alt)=>{const b=$("button",alt?"alt":null,l);b.onclick=()=>{tab=k;try{location.hash=k}catch(e){}render();scrollTo(0,0)};return b};
 let b=$("div","blk");b.appendChild($("h2",null,"Welcome to JamFest 2026"));
@@ -177,9 +178,9 @@ const ad=$("p");ad.appendChild($("b",null,"Address: "));const m=$("a","tx","1197
 const ph=$("p");ph.appendChild($("b",null,"Questions: "));const pa=$("a","tx","937-352-1000");pa.href="tel:9373521000";ph.appendChild(pa);b.appendChild(ph);
 const bt2=$("div","btns");const dr=$("a",null,"Get directions");dr.href=m.href;dr.target="_blank";dr.rel="noopener";bt2.appendChild(dr);const sc=$("a","alt","About the Sports Complex");sc.href="https://sportscomplex.athletesinaction.org/";sc.target="_blank";sc.rel="noopener";bt2.appendChild(sc);b.appendChild(bt2);w.appendChild(b);
 return w}
-function standingsView(){const f=$("div");f.appendChild($("p","note","Ranked by wins, then points for, then points against. Playoff seeds lock in after every pool game in a division is final."));f.appendChild(chips());
-DIVS.filter(d=>filt==="All"||d===filt).forEach(d=>{const s=standings(d);const c=$("div","card");const h=$("h2",null,d);h.appendChild($("small",null,"Pool games final: "+s.done+" of "+s.total));c.appendChild(h);const w=$("div","wrap"),t=$("table");const hr=$("tr");["#","Team","GP","W","L","PF","PA","Diff"].forEach(x=>hr.appendChild($("th",null,x)));t.appendChild(hr);
-s.L.forEach((r,i)=>{const tr=$("tr");[i+1,r.n+(NOBR[d+"|"+r.n]?" (pool play only)":""),r.gp,r.w,r.l,r.pf,r.pa,r.pf-r.pa].forEach(v=>tr.appendChild($("td",null,v)));t.appendChild(tr)});w.appendChild(t);c.appendChild(w);f.appendChild(c)});return f}
+function standingsView(){const f=$("div");f.appendChild($("p","note","Ranked by record, then head to head, then point differential (20 point max per game), then points for. Playoff seeds lock in after every pool game in a division is final."));f.appendChild(chips());
+DIVS.filter(d=>filt==="All"||d===filt).forEach(d=>{const s=standings(d);const c=$("div","card");const h=$("h2",null,d);h.appendChild($("small",null,"Pool games final: "+s.done+" of "+s.total));c.appendChild(h);const w=$("div","wrap"),t=$("table");const hr=$("tr");["#","Team","GP","W","L","PF","PA","Diff (20 max)"].forEach(x=>hr.appendChild($("th",null,x)));t.appendChild(hr);
+s.L.forEach((r,i)=>{const tr=$("tr");[i+1,r.n+(NOBR[d+"|"+r.n]?" (pool play only)":""),r.gp,r.w,r.l,r.pf,r.pa,r.d].forEach(v=>tr.appendChild($("td",null,v)));t.appendChild(tr)});w.appendChild(t);c.appendChild(w);f.appendChild(c)});return f}
 function bracketsView(){const f=$("div");f.appendChild($("p","note","Bracket games fill in on their own once every pool game in a division has a final score."));f.appendChild(chips());
 DIVS.filter(d=>filt==="All"||d===filt).forEach(d=>{const c=$("div","card");c.appendChild($("h2",null,d));const n=$("p","note",BR_NOTE[d]);n.style.padding="10px 14px 0";c.appendChild(n);const bk=$("div","bk");const L=G.filter(g=>g.div===d&&!g.pool);L.forEach(g=>{const x=gameCard(g,true);bk.appendChild(x)});c.appendChild(bk);
 const ch=L.find(g=>g.round==="Championship");const d2=$("div","champ");d2.appendChild($("b",null,"Champion"));let nm="TBD";if(ch&&ch.fin){nm=+ch.sa>+ch.sb?ch.a:ch.b}d2.appendChild($("span",null,nm));c.appendChild(d2);f.appendChild(c)});return f}
@@ -197,8 +198,8 @@ function route(h){if(h.indexOf("division-")===0){const d=DIVS.find(x=>slug(x)===
 function divisionView(){const d=divSel,f=$("div");f.appendChild($("p","note","Pick a grade level to see its standings, every pool game and its bracket in one place."));
 const w=$("div","chips");DIVS.forEach(x=>{const b=$("button","chip",x);b.setAttribute("aria-pressed",x===d);b.onclick=()=>{divSel=x;try{localStorage.setItem("jf-div",x)}catch(e){}try{location.hash="division-"+slug(x)}catch(e){}render()};w.appendChild(b)});f.appendChild(w);
 const s=standings(d);let c=$("div","card");let h=$("h2",null,d+" standings");h.appendChild($("small",null,"Pool games final: "+s.done+" of "+s.total));c.appendChild(h);
-const wr=$("div","wrap"),t=$("table");const hr=$("tr");["#","Team","GP","W","L","PF","PA","Diff"].forEach(x=>hr.appendChild($("th",null,x)));t.appendChild(hr);
-s.L.forEach((r,i)=>{const tr=$("tr");[i+1,r.n+(NOBR[d+"|"+r.n]?" (pool play only)":""),r.gp,r.w,r.l,r.pf,r.pa,r.pf-r.pa].forEach(v=>tr.appendChild($("td",null,v)));t.appendChild(tr)});wr.appendChild(t);c.appendChild(wr);f.appendChild(c);
+const wr=$("div","wrap"),t=$("table");const hr=$("tr");["#","Team","GP","W","L","PF","PA","Diff (20 max)"].forEach(x=>hr.appendChild($("th",null,x)));t.appendChild(hr);
+s.L.forEach((r,i)=>{const tr=$("tr");[i+1,r.n+(NOBR[d+"|"+r.n]?" (pool play only)":""),r.gp,r.w,r.l,r.pf,r.pa,r.d].forEach(v=>tr.appendChild($("td",null,v)));t.appendChild(tr)});wr.appendChild(t);c.appendChild(wr);f.appendChild(c);
 const P=G.filter(g=>g.div===d&&g.pool).sort((a,b)=>(a.day===b.day?0:a.day==="Saturday"?-1:1)||a.m-b.m);
 c=$("div","card");h=$("h2",null,d+" pool games");h.appendChild($("small",null,P.length+" games"));c.appendChild(h);let bk=$("div","bk");P.forEach(g=>bk.appendChild(gameCard(g,true)));c.appendChild(bk);f.appendChild(c);
 const L=G.filter(g=>g.div===d&&!g.pool).sort((a,b)=>(a.day===b.day?0:a.day==="Saturday"?-1:1)||a.m-b.m);

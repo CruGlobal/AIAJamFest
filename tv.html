@@ -282,17 +282,18 @@ const STAND_MS=(+P.get("dur")?+P.get("dur")*2000:60000);   // one minute, split 
 let lastStandKey="",standStart=0,standPage=-1,standForced=false;
 const BOYS=["Boys 3rd","Boys 4th","Boys 5th","Boys 6th"],GIRLS=["Girls 4th","Girls 5th","Girls 6th"];
 function standingsOf(div){
-  const Pg=games.filter(g=>g.div===div&&g.round==="Pool"),T={};
-  Pg.forEach(g=>{[g.a,g.b].forEach(n=>{T[n]=T[n]||{n,w:0,l:0,pf:0,pa:0,gp:0}});
-    if(isFinal(g)){const a=+g.sa,b=+g.sb,A=T[g.a],B=T[g.b];A.gp++;B.gp++;A.pf+=a;A.pa+=b;B.pf+=b;B.pa+=a;if(a>b){A.w++;B.l++}else{B.w++;A.l++}}});
-  return{L:Object.values(T).sort((x,y)=>y.w-x.w||y.pf-x.pf||x.pa-y.pa||x.n.localeCompare(y.n)),done:Pg.filter(isFinal).length,total:Pg.length};
+  const Pg=games.filter(g=>g.div===div&&g.round==="Pool"),T={},R=[];
+  Pg.forEach(g=>{[g.a,g.b].forEach(n=>{T[n]=T[n]||{n,w:0,l:0,pf:0,pa:0,gp:0,d:0,h:0}});
+    if(isFinal(g)){const a=+g.sa,b=+g.sb,A=T[g.a],B=T[g.b],c=Math.max(-20,Math.min(20,a-b));A.gp++;B.gp++;A.pf+=a;A.pa+=b;B.pf+=b;B.pa+=a;A.d+=c;B.d-=c;if(a>b){A.w++;B.l++;R.push([g.a,g.b])}else{B.w++;A.l++;R.push([g.b,g.a])}}});
+  R.forEach(r=>{if(T[r[0]].w===T[r[1]].w)T[r[0]].h++});
+  return{L:Object.values(T).sort((x,y)=>y.w-x.w||y.h-x.h||y.d-x.d||y.pf-x.pf||x.n.localeCompare(y.n)),done:Pg.filter(isFinal).length,total:Pg.length};
 }
 function standingsHTML(page){
   const divs=page===0?BOYS:GIRLS,cols=page===0?2:3;
   const cards=divs.map(d=>{const s=standingsOf(d);
     return '<div class="sd"><h3><b>'+esc(d)+'</b><small>Pool games final: '+s.done+' of '+s.total+'</small></h3><table><tr><th>#</th><th>Team</th><th>W</th><th>L</th><th>PF</th><th>PA</th></tr>'
      +s.L.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.n)+'</td><td class="w">'+r.w+'</td><td>'+r.l+'</td><td>'+r.pf+'</td><td>'+r.pa+'</td></tr>').join("")+'</table></div>'}).join("");
-  return '<div class="rh"><h2>Division standings</h2><div class="meta">Saturday · Pool play<small>'+(page===0?"Boys divisions":"Girls divisions")+' · ranked by wins, then points for</small></div></div>'
+  return '<div class="rh"><h2>Division standings</h2><div class="meta">Saturday · Pool play<small>'+(page===0?"Boys divisions":"Girls divisions")+' · ranked by record, head to head, point differential (20 max), points for</small></div></div>'
    +'<div class="sg'+(page===1?" girls":"")+'" style="grid-template-columns:repeat('+cols+',1fr);'+(page===0?"grid-template-rows:1fr 1fr":"")+'">'+cards+'</div><div class="bar"><i id="barfill"></i></div>';
 }
 function standKey(now){const m=now.pre?now.real:now.min;return (now.ymd||"sim")+":"+Math.floor(m/30)}
